@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>頭皮タイプ診断</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+:root {
+  --navy-deep: #0a0e1a;
+  --navy: #111827;
+  --navy-light: #1a2238;
+  --navy-card: #151d30;
+  --gold: #c9a84c;
+  --gold-light: #e8d48b;
+  --gold-dim: #8a7533;
+  --gold-glow: rgba(201, 168, 76, 0.15);
+  --text-primary: #e8e4dc;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --border-gold: rgba(201, 168, 76, 0.25);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--navy-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stars background */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(201,168,76,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(201,168,76,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 10%, rgba(232,212,139,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 80%, rgba(201,168,76,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, rgba(232,212,139,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 85%, rgba(201,168,76,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 45%, rgba(232,212,139,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 15%, rgba(201,168,76,0.35) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 25% 35%, rgba(201,168,76,0.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 65% 55%, rgba(232,212,139,0.4) 0%, transparent 100%),
+    radial-gradient(0.5px 0.5px at 55% 75%, rgba(201,168,76,0.6) 0%, transparent 100%),
+    radial-gradient(0.5px 0.5px at 35% 15%, rgba(201,168,76,0.5) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+/* ===== HEADER ===== */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding-top: 20px;
+}
+
+.moon-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
+  opacity: 0;
+  animation: fadeDown 0.8s ease forwards;
+}
+
+.header-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: fadeDown 0.8s ease 0.2s forwards;
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  opacity: 0;
+  animation: fadeDown 0.8s ease 0.4s forwards;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  opacity: 0;
+  animation: fadeIn 0.8s ease 0.6s forwards;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+}
+
+.divider-diamond {
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* ===== PROGRESS ===== */
+.progress-section {
+  margin-bottom: 28px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.progress-bar {
+  height: 3px;
+  background: var(--border-subtle);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== QUESTION CARD ===== */
+.question-card {
+  background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 28px 20px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.question-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 30%, var(--gold-glow) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.question-number {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.question-text {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.8;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+  position: relative;
+}
+
+/* ===== OPTIONS ===== */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+
+.option-btn:hover {
+  background: var(--gold-glow);
+  border-color: var(--border-gold);
+  transform: translateX(4px);
+}
+
+.option-btn:active {
+  transform: translateX(4px) scale(0.98);
+}
+
+.option-btn .option-marker {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  color: var(--gold);
+  transition: all 0.3s ease;
+}
+
+.option-btn:hover .option-marker {
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+/* ===== RESULT SCREEN ===== */
+.result-screen {
+  display: none;
+}
+
+.result-screen.active {
+  display: block;
+  animation: fadeIn 0.8s ease;
+}
+
+.result-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.result-header h2 {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 20px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.result-header p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Score Gauge */
+.score-section {
+  background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.score-section::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200%;
+  height: 100%;
+  background: radial-gradient(ellipse at center top, var(--gold-glow) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.score-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.score-display {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.score-number {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.score-unit {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 18px;
+  color: var(--gold-dim);
+  margin-left: 4px;
+}
+
+.score-bar-container {
+  position: relative;
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0;
+}
+
+.score-bar-fill.excellent { background: linear-gradient(90deg, #2d6a4f, #40916c); }
+.score-bar-fill.good { background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+.score-bar-fill.warning { background: linear-gradient(90deg, #b45309, #d97706); }
+.score-bar-fill.danger { background: linear-gradient(90deg, #991b1b, #dc2626); }
+
+.score-range {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  position: relative;
+}
+
+/* Type Card */
+.type-card {
+  background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.type-card::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  right: -10%;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  background: rgba(201, 168, 76, 0.12);
+  border: 1px solid var(--border-gold);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+
+.type-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin-bottom: 4px;
+  position: relative;
+}
+
+.type-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.type-description {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-primary);
+  position: relative;
+}
+
+/* Detail Cards */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.detail-card {
+  background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px 14px;
+}
+
+.detail-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.detail-icon {
+  font-size: 14px;
+}
+
+.detail-title {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.detail-list {
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+.detail-list li::before {
+  content: '・';
+  color: var(--gold-dim);
+}
+
+/* Advice Section */
+.advice-card {
+  background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+}
+
+.advice-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px;
+  color: var(--gold);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.advice-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.advice-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.advice-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(201, 168, 76, 0.12);
+  border: 1px solid var(--border-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.advice-text {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+/* Caution */
+.caution-card {
+  background: rgba(185, 28, 28, 0.06);
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.caution-title {
+  font-size: 12px;
+  color: #f87171;
+  font-weight: 500;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.caution-text {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+/* Note Link Card */
+.note-link-card {
+  background: linear-gradient(135deg, var(--navy-card), var(--navy-light));
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.note-link-card::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200%;
+  height: 100%;
+  background: radial-gradient(ellipse at center top, var(--gold-glow) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.note-link-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.note-link-text {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.note-link-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  border: none;
+  border-radius: 8px;
+  color: var(--navy-deep);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.note-link-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.3);
+}
+
+/* Footer */
+.result-footer {
+  text-align: center;
+  padding: 16px 0;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+}
+
+/* Retry Button */
+.retry-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: transparent;
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  color: var(--gold);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.1em;
+  margin-top: 8px;
+}
+
+.retry-btn:hover {
+  background: var(--gold-glow);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fadeUp 0.6s ease forwards;
+}
+
+.slide-in {
+  opacity: 0;
+  animation: slideIn 0.5s ease forwards;
+}
+
+/* Question transition */
+.question-card.exiting {
+  animation: fadeOut 0.3s ease forwards;
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+.question-card.entering {
+  animation: fadeUp 0.5s ease forwards;
+}
+
+/* Hide class */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <svg class="moon-icon" viewBox="0 0 60 60" fill="none">
+      <path d="M45 30c0-12-9-22-21-24 1.5-.3 3-.5 4.5-.5C41.6 5.5 52 16 52 29s-10.4 23.5-23.5 23.5c-1.5 0-3-.2-4.5-.5C36 50 45 41 45 30z" fill="url(#moonGrad)" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+      <defs>
+        <linearGradient id="moonGrad" x1="24" y1="6" x2="52" y2="52">
+          <stop offset="0%" stop-color="#e8d48b"/>
+          <stop offset="100%" stop-color="#c9a84c"/>
+        </linearGradient>
+      </defs>
+      <circle cx="38" cy="14" r="1" fill="rgba(232,212,139,0.6)"/>
+      <circle cx="48" cy="24" r="0.7" fill="rgba(232,212,139,0.4)"/>
+      <circle cx="20" cy="10" r="0.5" fill="rgba(232,212,139,0.5)"/>
+    </svg>
+    <h1 class="header-title">頭皮タイプ診断</h1>
+    <p class="header-subtitle">〜 5つの質問で、あなたの頭皮の状態を読み解く 〜</p>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-diamond"></div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div id="quizSection">
+    <div class="progress-section">
+      <div class="progress-label">
+        <span id="progressText">QUESTION 1 / 5</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-number" id="questionNumber">QUESTION 01</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+  </div>
+
+  <!-- RESULT SECTION -->
+  <div class="result-screen" id="resultScreen">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "夕方、頭皮を指で触ったとき、どんな感触がありますか？",
+    options: [
+      { text: "ベタつきがあり、指がテカる", scores: { oily: 3, dry: 0, sensitive: 0, fatigue: 1 } },
+      { text: "乾いていて、フケが指につくことがある", scores: { oily: 0, dry: 3, sensitive: 1, fatigue: 0 } },
+      { text: "部分的にベタつき、部分的にカサつく", scores: { oily: 1, dry: 1, sensitive: 1, fatigue: 2 } },
+      { text: "特に気にならない", scores: { oily: 0, dry: 0, sensitive: 0, fatigue: 0 } }
+    ]
+  },
+  {
+    text: "シャンプー後、頭皮にかゆみやつっぱり感を感じることは？",
+    options: [
+      { text: "よくある。洗った直後からかゆい", scores: { oily: 0, dry: 1, sensitive: 3, fatigue: 1 } },
+      { text: "たまにある。季節の変わり目に多い", scores: { oily: 0, dry: 1, sensitive: 2, fatigue: 1 } },
+      { text: "ほとんどないが、髪を乾かさず寝ると翌朝かゆい", scores: { oily: 1, dry: 0, sensitive: 1, fatigue: 2 } },
+      { text: "まったく感じない", scores: { oily: 0, dry: 0, sensitive: 0, fatigue: 0 } }
+    ]
+  },
+  {
+    text: "1日の中で、髪のボリュームはどう変化しますか？",
+    options: [
+      { text: "朝はまだいいが、午後にはペタンとなる", scores: { oily: 3, dry: 0, sensitive: 0, fatigue: 2 } },
+      { text: "一日中パサついて広がりやすい", scores: { oily: 0, dry: 3, sensitive: 1, fatigue: 0 } },
+      { text: "朝からすでにボリュームが出ない", scores: { oily: 1, dry: 0, sensitive: 0, fatigue: 3 } },
+      { text: "あまり変化を感じない", scores: { oily: 0, dry: 0, sensitive: 0, fatigue: 0 } }
+    ]
+  },
+  {
+    text: "最近、抜け毛が気になるタイミングは？",
+    options: [
+      { text: "シャンプー時に手に絡む量が増えた", scores: { oily: 1, dry: 0, sensitive: 0, fatigue: 3 } },
+      { text: "枕やデスクに短い毛が落ちている", scores: { oily: 0, dry: 1, sensitive: 1, fatigue: 3 } },
+      { text: "ドライヤー時にやや多い程度", scores: { oily: 0, dry: 1, sensitive: 0, fatigue: 1 } },
+      { text: "特に気になっていない", scores: { oily: 0, dry: 0, sensitive: 0, fatigue: 0 } }
+    ]
+  },
+  {
+    text: "ストレスや睡眠について、最近のご自身の状態は？",
+    options: [
+      { text: "慢性的に睡眠不足。6時間未満が多い", scores: { oily: 1, dry: 0, sensitive: 1, fatigue: 3 } },
+      { text: "睡眠は取れているが、仕事のストレスが強い", scores: { oily: 1, dry: 0, sensitive: 2, fatigue: 2 } },
+      { text: "生活リズムが不規則。食事時間もバラバラ", scores: { oily: 2, dry: 1, sensitive: 1, fatigue: 2 } },
+      { text: "比較的安定している", scores: { oily: 0, dry: 0, sensitive: 0, fatigue: 0 } }
+    ]
+  }
+];
+
+const typeDefinitions = {
+  oily: {
+    name: "皮脂過剰タイプ",
+    subtitle: "Oily Scalp Type",
+    description: "頭皮の皮脂分泌が活発で、毛穴の詰まりや酸化が起こりやすい状態です。皮脂が紫外線で酸化すると頭皮環境が悪化し、毛根への栄養供給にも影響します。ただし皮脂は頭皮のバリア機能も担っているため、落としすぎも逆効果です。",
+    traits: ["夕方のベタつき", "髪のペタンコ感", "頭皮のテカリ", "毛穴の詰まり"],
+    advice: [
+      "シャンプーは1日1回、38℃前後のぬるま湯で。熱すぎる湯は皮脂の過剰分泌を招きます。",
+      "洗浄力が強すぎないアミノ酸系シャンプーを選び、頭皮を指の腹で丁寧にマッサージしながら洗いましょう。",
+      "脂質の多い食事を控え、ビタミンB2・B6を含む食材（レバー、青魚、納豆など）を意識的に摂取してください。"
+    ],
+    caution: "皮脂を気にして1日に何度もシャンプーするのは逆効果です。洗いすぎは頭皮の防御反応で皮脂がさらに増えることがあります。",
+    noteUrl: "https://note.com/genci_tokyo/n/n36667ffab523"
+  },
+  dry: {
+    name: "乾燥・バリア低下タイプ",
+    subtitle: "Dry Scalp Type",
+    description: "頭皮の水分保持力が低下し、バリア機能が弱っている状態です。外部刺激を受けやすく、フケやかゆみの原因になります。紫外線やエアコンの影響を受けやすいのもこのタイプの特徴です。",
+    traits: ["フケが出やすい", "頭皮のつっぱり感", "髪のパサつき", "静電気が起きやすい"],
+    advice: [
+      "洗浄力がマイルドなシャンプーに切り替え、シャンプーの頻度を1日1回以下に調整してみてください。",
+      "頭皮用のローションや美容液で保湿を習慣化しましょう。入浴後5分以内が浸透のゴールデンタイムです。",
+      "室内の湿度管理（50〜60%目安）と、十分な水分摂取（1日1.5〜2L）を心がけてください。"
+    ],
+    caution: "フケが出るからといって洗浄回数を増やすと、さらに乾燥が進行します。「洗いすぎない」という意識が改善の第一歩です。",
+    noteUrl: "https://note.com/genci_tokyo/n/na7e64fea5cad"
+  },
+  sensitive: {
+    name: "敏感・ゆらぎタイプ",
+    subtitle: "Sensitive Scalp Type",
+    description: "頭皮のバリア機能が不安定で、外的刺激（紫外線、気温変化、ストレス）に敏感に反応する状態です。季節の変わり目に症状が出やすく、シャンプーや整髪料の成分にも反応しやすい傾向があります。",
+    traits: ["かゆみが出やすい", "赤みが出ることがある", "製品を変えると荒れる", "季節で状態が変わる"],
+    advice: [
+      "シャンプーは低刺激・無香料のものを選び、新しい製品は耳の後ろでパッチテストしてから使いましょう。",
+      "ストレスケアを重視してください。自律神経の乱れは頭皮のバリア機能に直結します。",
+      "紫外線対策として、外出時は帽子や日傘を活用してください。頭皮も日焼けします。"
+    ],
+    caution: "かゆみや赤みが慢性的に続く場合は、脂漏性皮膚炎など皮膚疾患の可能性もあります。改善しない場合は皮膚科への受診をお勧めします。",
+    noteUrl: "https://note.com/genci_tokyo/n/n795f3fb1ef0b"
+  },
+  fatigue: {
+    name: "頭皮疲労・血行不良タイプ",
+    subtitle: "Fatigued Scalp Type",
+    description: "頭皮の血行が悪く、毛根に十分な栄養が届きにくい状態です。ストレスや睡眠不足、運動不足が主な原因で、抜け毛やボリューム低下として症状が現れやすいタイプです。30代以降の男性に最も多く見られます。",
+    traits: ["抜け毛の増加", "髪のハリ・コシ低下", "ボリューム減少", "頭皮が硬い"],
+    advice: [
+      "毎日2〜3分、入浴時に頭皮マッサージを行いましょう。側頭部から頭頂部に向かって指の腹で押し上げるように。",
+      "睡眠の質を上げることが最優先です。成長ホルモンが分泌される22時〜2時のゴールデンタイムを意識してください。",
+      "有酸素運動（ウォーキング20分以上）を週3回以上取り入れると、全身の血行改善とともに頭皮環境も変わります。"
+    ],
+    caution: "急激な抜け毛の増加や、明らかに地肌が透ける状態が進行している場合は、AGA（男性型脱毛症）の可能性もあります。専門クリニックでの診断も選択肢に入れてください。",
+    noteUrl: "https://note.com/genci_tokyo/n/nebd7f25551e8"
+  }
+};
+
+let currentQuestion = 0;
+let scores = { oily: 0, dry: 0, sensitive: 0, fatigue: 0 };
+
+function renderQuestion(index) {
+  const q = questions[index];
+  const card = document.getElementById('questionCard');
+  
+  // Update progress
+  const pct = Math.round((index / questions.length) * 100);
+  document.getElementById('progressText').textContent = `QUESTION ${index + 1} / ${questions.length}`;
+  document.getElementById('progressPercent').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+  
+  // Animate out
+  card.classList.add('exiting');
+  
+  setTimeout(() => {
+    document.getElementById('questionNumber').textContent = `QUESTION 0${index + 1}`;
+    document.getElementById('questionText').textContent = q.text;
+    
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    
+    const markers = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="option-marker">${markers[i]}</span><span>${opt.text}</span>`;
+      btn.style.animationDelay = `${i * 0.08}s`;
+      btn.addEventListener('click', () => selectOption(opt.scores));
+      container.appendChild(btn);
+    });
+    
+    card.classList.remove('exiting');
+    card.classList.add('entering');
+    setTimeout(() => card.classList.remove('entering'), 500);
+  }, 300);
+}
+
+function selectOption(optScores) {
+  Object.keys(optScores).forEach(key => {
+    scores[key] += optScores[key];
+  });
+  
+  currentQuestion++;
+  
+  if (currentQuestion < questions.length) {
+    renderQuestion(currentQuestion);
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizSection').classList.add('hidden');
+  const resultScreen = document.getElementById('resultScreen');
+  resultScreen.classList.add('active');
+  
+  // Determine primary type
+  const maxScore = Math.max(...Object.values(scores));
+  const totalPossible = 15; // max possible per category
+  const primaryType = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+  const typeDef = typeDefinitions[primaryType];
+  
+  // Calculate health score (inverse of problem severity)
+  const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+  const maxTotal = 60; // theoretical max across all categories
+  const healthScore = Math.max(10, Math.round(100 - (totalScore / maxTotal * 100) * 0.85));
+  
+  let scoreClass = 'excellent';
+  let scoreComment = '良好な状態です';
+  if (healthScore < 40) { scoreClass = 'danger'; scoreComment = '早めのケアをお勧めします'; }
+  else if (healthScore < 60) { scoreClass = 'warning'; scoreComment = '注意が必要な兆候があります'; }
+  else if (healthScore < 80) { scoreClass = 'good'; scoreComment = '概ね良好ですが改善の余地あり'; }
+  
+  // Secondary type
+  const sortedTypes = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  let secondaryNote = '';
+  if (sortedTypes.length > 1 && sortedTypes[1][1] > 3) {
+    const secName = typeDefinitions[sortedTypes[1][0]].name;
+    secondaryNote = `<div style="font-size:12px; color:var(--text-secondary); margin-top:8px;">※ <span style="color:var(--gold-dim)">${secName}</span>の傾向も見られます</div>`;
+  }
+
+  resultScreen.innerHTML = `
+    <div class="result-header fade-up">
+      <h2>診 断 結 果</h2>
+      <p>あなたの頭皮コンディション</p>
+    </div>
+
+    <div class="divider fade-up" style="animation-delay:0.1s">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="score-section fade-up" style="animation-delay:0.2s">
+      <div class="score-label">SCALP HEALTH SCORE</div>
+      <div class="score-display">
+        <span class="score-number" id="scoreAnim">0</span><span class="score-unit">/ 100</span>
+      </div>
+      <div class="score-bar-container">
+        <div class="score-bar-fill ${scoreClass}" id="scoreBar"></div>
+      </div>
+      <div class="score-range">
+        <span>要注意</span>
+        <span>${scoreComment}</span>
+        <span>良好</span>
+      </div>
+    </div>
+
+    <div class="type-card fade-up" style="animation-delay:0.35s">
+      <div class="type-badge">YOUR TYPE</div>
+      <div class="type-name">${typeDef.name}</div>
+      <div class="type-subtitle">${typeDef.subtitle}</div>
+      <div class="type-description">${typeDef.description}</div>
+      ${secondaryNote}
+    </div>
+
+    <div class="detail-grid fade-up" style="animation-delay:0.45s">
+      <div class="detail-card">
+        <div class="detail-card-header">
+          <span class="detail-icon">📋</span>
+          <span class="detail-title">主な特徴</span>
+        </div>
+        <ul class="detail-list">
+          ${typeDef.traits.map(t => `<li>${t}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-header">
+          <span class="detail-icon">📊</span>
+          <span class="detail-title">スコア内訳</span>
+        </div>
+        <ul class="detail-list">
+          <li>皮脂：${scores.oily}</li>
+          <li>乾燥：${scores.dry}</li>
+          <li>敏感：${scores.sensitive}</li>
+          <li>疲労：${scores.fatigue}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="advice-card fade-up" style="animation-delay:0.55s">
+      <div class="advice-title">✦ あなたへのアドバイス</div>
+      <div class="advice-items">
+        ${typeDef.advice.map((a, i) => `
+          <div class="advice-item">
+            <span class="advice-num">${i + 1}</span>
+            <span class="advice-text">${a}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="caution-card fade-up" style="animation-delay:0.65s">
+      <div class="caution-title">⚠ 注意点</div>
+      <div class="caution-text">${typeDef.caution}</div>
+    </div>
+
+    <div class="note-link-card fade-up" style="animation-delay:0.7s">
+      <div class="note-link-label">READ MORE</div>
+      <div class="note-link-text">「${typeDef.name}」の詳しいケア方法を<br>記事にまとめています</div>
+      <a href="${typeDef.noteUrl}" target="_blank" class="note-link-btn">▶ あなたのタイプ別ケア記事を読む</a>
+    </div>
+
+    <div class="divider fade-up" style="animation-delay:0.75s">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <button class="retry-btn fade-up" style="animation-delay:0.8s" onclick="retry()">もう一度診断する</button>
+
+    <div class="result-footer fade-up" style="animation-delay:0.85s">
+      ※ この診断は一般的な傾向を示すもので、医学的な診断ではありません。<br>
+      気になる症状がある場合は、皮膚科や専門クリニックへご相談ください。
+    </div>
+  `;
+
+  // Animate score
+  setTimeout(() => {
+    const scoreEl = document.getElementById('scoreAnim');
+    const bar = document.getElementById('scoreBar');
+    let current = 0;
+    const duration = 1500;
+    const start = performance.now();
+    
+    function animate(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      current = Math.round(eased * healthScore);
+      scoreEl.textContent = current;
+      if (progress < 1) requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+    
+    bar.style.width = `${healthScore}%`;
+  }, 600);
+}
+
+function retry() {
+  currentQuestion = 0;
+  scores = { oily: 0, dry: 0, sensitive: 0, fatigue: 0 };
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('resultScreen').innerHTML = '';
+  document.getElementById('quizSection').classList.remove('hidden');
+  renderQuestion(0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderQuestion(0);
+</script>
+
+</body>
+</html>
